@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "seed:hw1": "node src/scripts/seedHomework1.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

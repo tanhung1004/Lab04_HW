@@ -7,9 +7,12 @@ Khung dự án cho hai bài tập full-stack. Frontend dùng React, Vite và Rea
 1. Cài Node.js phiên bản LTS và MongoDB.
 2. Tạo `server/.env` từ `server/.env.example`, rồi điền URI MongoDB.
 3. Tại thư mục gốc, chạy `npm install`.
-4. Chạy cả frontend và backend bằng `npm run dev`.
+4. Tạo deck mẫu cho Homework 1 bằng `npm run seed:hw1 -w server`.
+5. Chạy cả frontend và backend bằng `npm run dev`.
 
 Frontend mặc định chạy tại `http://localhost:5173`; API chạy tại `http://localhost:4000`.
+
+API đọc deck Homework 1: `GET /api/hw1/decks/hen-ho-nhung-khong-yeu`. Dữ liệu mẫu hiện là câu hỏi khởi đầu và có thể thay bằng nội dung chính thức của đề.
 
 ## Khung thư mục
 
