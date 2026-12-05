@@ -3,6 +3,26 @@ import { Link, useParams } from 'react-router-dom';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
+function validateField(field, value) {
+  const text = String(value || '').trim();
+  if (field.required && !text) return `${field.label} là bắt buộc.`;
+  if (!text) return '';
+  if (field.minLength && text.length < field.minLength) return `Nhập ít nhất ${field.minLength} ký tự.`;
+  if (field.maxLength && text.length > field.maxLength) return `Không nhập quá ${field.maxLength} ký tự.`;
+  if (field.type === 'url') {
+    try {
+      const parsed = new URL(text);
+      if (!['http:', 'https:'].includes(parsed.protocol)) return 'Đường dẫn phải bắt đầu bằng http:// hoặc https://.';
+    } catch {
+      return 'Nhập một đường dẫn hợp lệ.';
+    }
+  }
+  if (field.type === 'select' && field.options?.length && !field.options.some((option) => option.value === text)) {
+    return 'Hãy chọn một giá trị trong danh sách.';
+  }
+  return '';
+}
+
 function formatDate(value) {
   if (!value) return 'Chưa có thời hạn';
   const date = new Date(value);
@@ -16,6 +36,10 @@ export default function HomeworkTwoPage() {
   const [status, setStatus] = useState(playerID ? 'loading' : 'idle');
   const [error, setError] = useState('');
   const [reloadToken, setReloadToken] = useState(0);
+  const [formValues, setFormValues] = useState({});
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touchedFields, setTouchedFields] = useState({});
+  const [formFeedback, setFormFeedback] = useState('');
 
   useEffect(() => {
     if (!playerID) {
@@ -36,6 +60,10 @@ export default function HomeworkTwoPage() {
       })
       .then((data) => {
         setDossier(data);
+        setFormValues({});
+        setFieldErrors({});
+        setTouchedFields({});
+        setFormFeedback('');
         setStatus('ready');
       })
       .catch((loadError) => {
@@ -46,6 +74,22 @@ export default function HomeworkTwoPage() {
 
     return () => controller.abort();
   }, [playerID, reloadToken]);
+
+  const handleFieldChange = (field, value) => {
+    setFormValues((current) => ({ ...current, [field.name]: value }));
+    setTouchedFields((current) => ({ ...current, [field.name]: true }));
+    setFieldErrors((current) => ({ ...current, [field.name]: validateField(field, value) }));
+    setFormFeedback('');
+  };
+
+  const handleAppealPreview = (event) => {
+    event.preventDefault();
+    const fields = dossier.appealForm || [];
+    const nextErrors = Object.fromEntries(fields.map((field) => [field.name, validateField(field, formValues[field.name])]).filter(([, message]) => message));
+    setFieldErrors(nextErrors);
+    setTouchedFields(Object.fromEntries(fields.map((field) => [field.name, true])));
+    setFormFeedback(Object.keys(nextErrors).length ? '' : 'Thông tin hợp lệ. Phần gửi và lưu sẽ được nối ở bước tiếp theo.');
+  };
 
   if (!playerID) {
     return (
@@ -116,6 +160,61 @@ export default function HomeworkTwoPage() {
             {dossier.case.evidence.length ? (
               <ul>{dossier.case.evidence.map((item) => <li key={`${item.label}-${item.url}`}><strong>{item.label}</strong><span>{item.description}</span>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Mở liên kết ↗</a>}</li>)}</ul>
             ) : <p>Chưa có tài liệu đính kèm trong dữ liệu minh họa.</p>}
+          </section>
+
+          <section className="appeal-form-section">
+            <div className="appeal-form-heading">
+              <p className="eyebrow">APPEAL / {dossier.case.caseID}</p>
+              <h2>Gửi nội dung kháng nghị</h2>
+              <p>Các trường được cấu hình theo dossier hiện tại của {dossier.player.displayName}.</p>
+            </div>
+            <form className="appeal-form" onSubmit={handleAppealPreview} noValidate>
+              {(dossier.appealForm || []).map((field) => {
+                const fieldId = `appeal-${field.name}`;
+                const errorId = `${fieldId}-error`;
+                const value = formValues[field.name] || '';
+                const invalid = Boolean(touchedFields[field.name] && fieldErrors[field.name]);
+                const commonProps = {
+                  id: fieldId,
+                  name: field.name,
+                  value,
+                  required: field.required,
+                  maxLength: field.maxLength,
+                  'aria-invalid': invalid,
+                  'aria-describedby': `${fieldId}-help${invalid ? ` ${errorId}` : ''}`,
+                  onChange: (event) => handleFieldChange(field, event.target.value),
+                  onBlur: () => {
+                    setTouchedFields((current) => ({ ...current, [field.name]: true }));
+                    setFieldErrors((current) => ({ ...current, [field.name]: validateField(field, formValues[field.name]) }));
+                  },
+                };
+
+                return (
+                  <div className="appeal-field" key={field.name}>
+                    <label htmlFor={fieldId}>{field.label}{field.required && <span aria-hidden="true"> *</span>}</label>
+                    {field.type === 'textarea' ? (
+                      <textarea {...commonProps} rows={5} placeholder={field.placeholder} />
+                    ) : field.type === 'select' ? (
+                      <select {...commonProps}>
+                        <option value="">Chọn một giá trị</option>
+                        {(field.options || []).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                    ) : (
+                      <input {...commonProps} type={field.type === 'url' ? 'url' : 'text'} placeholder={field.placeholder} />
+                    )}
+                    <span className="appeal-field-help" id={`${fieldId}-help`}>
+                      {field.helpText}{field.minLength ? ` Tối thiểu ${field.minLength} ký tự.` : ''}
+                    </span>
+                    {invalid && <span className="appeal-field-error" id={errorId} role="alert">{fieldErrors[field.name]}</span>}
+                    {field.maxLength && <span className="appeal-field-count">{value.length} / {field.maxLength}</span>}
+                  </div>
+                );
+              })}
+              <div className="appeal-form-footer">
+                <button className="secondary-button" type="submit">Kiểm tra nội dung</button>
+                {formFeedback && <p role="status">{formFeedback}</p>}
+              </div>
+            </form>
           </section>
         </>
       )}
