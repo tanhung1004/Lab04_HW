@@ -18,6 +18,8 @@ export default function HomeworkOnePage() {
   const transitionLock = useRef(false);
   const transitionTimer = useRef(null);
   const undoStack = useRef(new UndoStack());
+  const cardElement = useRef(null);
+  const focusAfterChange = useRef(false);
 
   const loadDeck = useCallback(async (signal) => {
     setStatus('loading');
@@ -63,6 +65,13 @@ export default function HomeworkOnePage() {
     return { chosen, passed, score: chosen * 2 - passed };
   }, [swipeActions]);
 
+  useEffect(() => {
+    if (focusAfterChange.current && firstCard) {
+      cardElement.current?.focus({ preventScroll: true });
+      focusAfterChange.current = false;
+    }
+  }, [firstCard]);
+
   const swipeCard = (direction) => {
     if (!firstCard || transitionLock.current) return;
 
@@ -72,6 +81,7 @@ export default function HomeworkOnePage() {
       const nextUndoDepth = undoStack.current.push({ card: firstCard, direction });
       setUndoDepth(nextUndoDepth);
       setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction }]);
+      focusAfterChange.current = true;
       setRemainingCards((cards) => cards.slice(1));
       setDragX(0);
       setSwipeDirection('');
@@ -86,6 +96,7 @@ export default function HomeworkOnePage() {
     const previousSwipe = undoStack.current.pop();
     setUndoDepth(undoStack.current.size);
     setSwipeActions((actions) => actions.slice(0, -1));
+    focusAfterChange.current = true;
     setRemainingCards((cards) => [previousSwipe.card, ...cards]);
     window.setTimeout(() => { transitionLock.current = false; }, 0);
   };
@@ -169,6 +180,7 @@ export default function HomeworkOnePage() {
         {status === 'ready' && firstCard && (
           <article
             className={`prompt-card${swipeDirection ? ` is-swiping-${swipeDirection}` : ''}`}
+            ref={cardElement}
             style={!swipeDirection ? {
               transform: `translate3d(${dragX}px, 0, 0) rotate(${dragX / 22}deg)`,
               transition: dragX ? 'none' : undefined,
@@ -185,7 +197,7 @@ export default function HomeworkOnePage() {
               <span className="prompt-card-index">CARD {String(completedCount + 1).padStart(2, '0')}</span>
               {firstCard.tags?.length > 0 && <span className="prompt-card-tag">{firstCard.tags[0]}</span>}
             </div>
-            {firstCard.imageUrl && <img className="prompt-card-image" src={firstCard.imageUrl} alt="" />}
+            {firstCard.imageUrl && <img className="prompt-card-image" src={firstCard.imageUrl} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />}
             <p className="prompt-card-label">CÂU HỎI MỞ ĐẦU</p>
             <h3>{firstCard.prompt}</h3>
             {firstCard.description && <p className="prompt-card-description">{firstCard.description}</p>}
@@ -203,7 +215,7 @@ export default function HomeworkOnePage() {
 
         {status === 'ready' && firstCard && (
           <div className="deck-actions">
-            <div className="swipe-controls" aria-label="Chọn hướng cho thẻ">
+            <div className="swipe-controls" role="group" aria-label="Chọn hướng cho thẻ">
               <button className="swipe-button swipe-button-left" type="button" onClick={() => swipeCard('left')} aria-label="Bỏ qua thẻ">
                 <span aria-hidden="true">←</span> Bỏ qua
               </button>

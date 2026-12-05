@@ -12,7 +12,7 @@ Khung dự án cho hai bài tập full-stack. Frontend dùng React, Vite và Rea
 
 Frontend mặc định chạy tại `http://localhost:5173`; API chạy tại `http://localhost:4000`.
 
-API đọc deck Homework 1: `GET /api/hw1/decks/hen-ho-nhung-khong-yeu`. Dữ liệu mẫu hiện là câu hỏi khởi đầu và có thể thay bằng nội dung chính thức của đề.
+API đọc deck Homework 1: `GET /api/hw1/decks/hen-ho-nhung-khong-yeu`. Dữ liệu mẫu hiện là câu hỏi khởi đầu và có thể thay bằng nội dung chính thức của đề. Score demo dùng luật chọn phải `+2`, bỏ qua trái `−1`.
 
 ## Khung thư mục
 

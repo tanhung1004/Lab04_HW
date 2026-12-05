@@ -86,6 +86,9 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .deck-error h3 { color: #ffb6ae; }
 .loading-indicator { width: 24px; height: 24px; border: 2px solid #2a4556; border-top-color: var(--cyan); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 .secondary-button { margin-top: 10px; padding: 9px 13px; border: 1px solid #365064; border-radius: 7px; background: #142034; color: #dce8f6; font: inherit; font-size: 13px; cursor: pointer; }
 .secondary-button:hover { border-color: var(--cyan); color: var(--cyan); }
 .swipe-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; }
