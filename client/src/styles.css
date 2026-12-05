@@ -88,6 +88,11 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .swipe-button span { font-size: 17px; }
 .swipe-button-left:hover { border-color: #f5a38b; color: #ffc0ad; }
 .swipe-button-right:hover { border-color: var(--green); color: var(--green); }
+.deck-actions { display: grid; justify-items: center; gap: 14px; }
+.undo-button { padding: 7px 11px; border: 1px solid #33455c; border-radius: 7px; background: transparent; color: #b6c2d5; font: inherit; font-size: 12px; cursor: pointer; }
+.undo-button span { color: #75839a; }
+.undo-button:disabled { border-color: #263246; color: #58647a; cursor: not-allowed; }
+.undo-button:not(:disabled):hover { border-color: var(--cyan); color: var(--cyan); }
 .not-found { padding: 80px 0; }
 .not-found h1 { font-size: 44px; }
 @media (max-width: 700px) {

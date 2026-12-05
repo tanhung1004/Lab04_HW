@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import UndoStack from '../utils/UndoStack.js';
 
 const deckSlug = 'hen-ho-nhung-khong-yeu';
 const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
@@ -12,9 +13,11 @@ export default function HomeworkOnePage() {
   const [swipeActions, setSwipeActions] = useState([]);
   const [dragX, setDragX] = useState(0);
   const [swipeDirection, setSwipeDirection] = useState('');
+  const [undoDepth, setUndoDepth] = useState(0);
   const pointerStart = useRef(null);
-  const swipeLock = useRef(false);
+  const transitionLock = useRef(false);
   const transitionTimer = useRef(null);
+  const undoStack = useRef(new UndoStack());
 
   const loadDeck = useCallback(async (signal) => {
     setStatus('loading');
@@ -32,6 +35,8 @@ export default function HomeworkOnePage() {
       const cards = result.data.cards || [];
       setRemainingCards(cards);
       setSwipeActions([]);
+      undoStack.current.clear();
+      setUndoDepth(0);
       setStatus(cards.length ? 'ready' : 'empty');
     } catch (loadError) {
       if (loadError.name === 'AbortError') return;
@@ -54,17 +59,30 @@ export default function HomeworkOnePage() {
   const completedCount = (deck?.cards?.length || 0) - remainingCards.length;
 
   const swipeCard = (direction) => {
-    if (!firstCard || swipeLock.current) return;
+    if (!firstCard || transitionLock.current) return;
 
-    swipeLock.current = true;
+    transitionLock.current = true;
     setSwipeDirection(direction);
     transitionTimer.current = window.setTimeout(() => {
+      const nextUndoDepth = undoStack.current.push({ card: firstCard, direction });
+      setUndoDepth(nextUndoDepth);
       setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction }]);
       setRemainingCards((cards) => cards.slice(1));
       setDragX(0);
       setSwipeDirection('');
-      swipeLock.current = false;
+      transitionLock.current = false;
     }, 220);
+  };
+
+  const undoSwipe = () => {
+    if (transitionLock.current || undoStack.current.isEmpty) return;
+
+    transitionLock.current = true;
+    const previousSwipe = undoStack.current.pop();
+    setUndoDepth(undoStack.current.size);
+    setSwipeActions((actions) => actions.slice(0, -1));
+    setRemainingCards((cards) => [previousSwipe.card, ...cards]);
+    window.setTimeout(() => { transitionLock.current = false; }, 0);
   };
 
   const handlePointerDown = (event) => {
@@ -74,7 +92,7 @@ export default function HomeworkOnePage() {
   };
 
   const handlePointerMove = (event) => {
-    if (pointerStart.current?.pointerId !== event.pointerId || swipeLock.current) return;
+    if (pointerStart.current?.pointerId !== event.pointerId || transitionLock.current) return;
     setDragX(event.clientX - pointerStart.current.x);
   };
 
@@ -164,18 +182,24 @@ export default function HomeworkOnePage() {
           <div className="deck-message" role="status">
             <h3>Bạn đã xem hết bộ thẻ</h3>
             <p>Đã chọn {swipeActions.length} thẻ. Có thể tải lại bộ thẻ để bắt đầu lượt mới.</p>
+            {undoDepth > 0 && <button className="undo-button" type="button" onClick={undoSwipe}>↶ Hoàn tác thẻ cuối</button>}
             <button className="secondary-button" type="button" onClick={retryLoad}>Chơi lại</button>
           </div>
         )}
 
         {status === 'ready' && firstCard && (
-          <div className="swipe-controls" aria-label="Chọn hướng cho thẻ">
-            <button className="swipe-button swipe-button-left" type="button" onClick={() => swipeCard('left')} aria-label="Bỏ qua thẻ">
-              <span aria-hidden="true">←</span> Bỏ qua
-            </button>
-            <p>Dùng phím ← → hoặc kéo thẻ</p>
-            <button className="swipe-button swipe-button-right" type="button" onClick={() => swipeCard('right')} aria-label="Chọn thẻ">
-              Chọn <span aria-hidden="true">→</span>
+          <div className="deck-actions">
+            <div className="swipe-controls" aria-label="Chọn hướng cho thẻ">
+              <button className="swipe-button swipe-button-left" type="button" onClick={() => swipeCard('left')} aria-label="Bỏ qua thẻ">
+                <span aria-hidden="true">←</span> Bỏ qua
+              </button>
+              <p>Dùng phím ← → hoặc kéo thẻ</p>
+              <button className="swipe-button swipe-button-right" type="button" onClick={() => swipeCard('right')} aria-label="Chọn thẻ">
+                Chọn <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <button className="undo-button" type="button" onClick={undoSwipe} disabled={undoDepth === 0}>
+              ↶ Undo <span>({undoDepth})</span>
             </button>
           </div>
         )}
