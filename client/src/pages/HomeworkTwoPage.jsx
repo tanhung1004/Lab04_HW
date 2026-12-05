@@ -101,6 +101,12 @@ export default function HomeworkTwoPage() {
           <article className="case-card">
             <div className="case-card-topline"><span>{dossier.case.caseID}</span><span>HẠN KHÁNG NGHỊ · {formatDate(dossier.case.appealDeadlineAt)}</span></div>
             <h2>{dossier.case.title}</h2>
+            {dossier.case.imageUrl && (
+              <figure className="case-study-figure">
+                <img src={dossier.case.imageUrl} alt="Himass và Tấn Vũ trong hình case study" />
+                <figcaption><a href={dossier.case.imageUrl} target="_blank" rel="noreferrer">Nguồn ảnh: Tuổi Trẻ ↗</a></figcaption>
+              </figure>
+            )}
             <p>{dossier.case.summary || 'Chưa có phần tóm tắt cho hồ sơ này.'}</p>
             {dossier.case.decision && <div className="case-decision"><span>TRẠNG THÁI QUYẾT ĐỊNH</span><p>{dossier.case.decision}</p></div>}
           </article>

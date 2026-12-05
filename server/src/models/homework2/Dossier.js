@@ -39,6 +39,7 @@ const dossierSchema = new mongoose.Schema(
       status: { type: String, default: 'appeal-open', trim: true },
       summary: { type: String, default: '', trim: true },
       decision: { type: String, default: '', trim: true },
+      imageUrl: { type: String, default: '', trim: true },
       issuedAt: { type: Date },
       appealDeadlineAt: { type: Date },
       evidence: { type: [evidenceSchema], default: [] },

@@ -4,6 +4,7 @@ import { connectDatabase } from '../config/database.js';
 import Dossier from '../models/homework2/Dossier.js';
 
 const threeDaysFromNow = () => new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+const caseStudyImageUrl = 'https://cdn2.tuoitre.vn/thumb_w/730/471584752817336320/2026/11/12/himass-tanvuu-3-17944866581661721679261-0-26-411-684-crop-17944866754961539760585.jpg';
 
 const makeDossier = (playerID, displayName, caseID) => ({
   playerID,
@@ -14,6 +15,7 @@ const makeDossier = (playerID, displayName, caseID) => ({
     status: 'appeal-open',
     summary: 'Hồ sơ minh họa trung tính; nội dung vụ việc cần được thay bằng dữ liệu chính thức của case study.',
     decision: 'Chưa có kết luận trong dữ liệu minh họa.',
+    imageUrl: caseStudyImageUrl,
     issuedAt: new Date(),
     appealDeadlineAt: threeDaysFromNow(),
     evidence: [],

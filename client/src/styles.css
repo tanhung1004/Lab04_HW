@@ -76,6 +76,10 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .case-card-topline { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 27px; color: #92a1b7; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .04em; }
 .case-card h2 { margin-bottom: 12px; font-size: 25px; }
 .case-card > p { margin: 0; color: #bcc6d6; line-height: 1.65; }
+.case-study-figure { margin: 18px 0; }
+.case-study-figure img { display: block; width: 100%; max-height: 420px; border: 1px solid #33465d; border-radius: 9px; object-fit: cover; object-position: center 35%; }
+.case-study-figure figcaption { margin-top: 7px; color: #8795aa; font-size: 11px; text-align: right; }
+.case-study-figure a { color: var(--cyan); }
 .case-decision { margin-top: 23px; padding-top: 17px; border-top: 1px solid #29384d; }
 .case-decision span { color: #8795aa; font-family: 'DM Mono', monospace; font-size: 10px; }
 .case-decision p { margin: 8px 0 0; color: #d7e0ed; }
