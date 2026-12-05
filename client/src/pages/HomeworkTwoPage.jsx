@@ -40,7 +40,9 @@ export default function HomeworkTwoPage() {
   const [formValues, setFormValues] = useState({});
   const [fieldErrors, setFieldErrors] = useState({});
   const [touchedFields, setTouchedFields] = useState({});
-  const [formFeedback, setFormFeedback] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
+  const [submission, setSubmission] = useState(null);
   const slaTimer = useAppealSlaTimer(dossier?.case?.appealDeadlineAt);
 
   useEffect(() => {
@@ -65,7 +67,9 @@ export default function HomeworkTwoPage() {
         setFormValues({});
         setFieldErrors({});
         setTouchedFields({});
-        setFormFeedback('');
+        setIsSubmitting(false);
+        setSubmissionError('');
+        setSubmission(null);
         setStatus('ready');
       })
       .catch((loadError) => {
@@ -81,16 +85,36 @@ export default function HomeworkTwoPage() {
     setFormValues((current) => ({ ...current, [field.name]: value }));
     setTouchedFields((current) => ({ ...current, [field.name]: true }));
     setFieldErrors((current) => ({ ...current, [field.name]: validateField(field, value) }));
-    setFormFeedback('');
+    setSubmissionError('');
   };
 
-  const handleAppealPreview = (event) => {
+  const handleAppealSubmit = async (event) => {
     event.preventDefault();
     const fields = dossier.appealForm || [];
     const nextErrors = Object.fromEntries(fields.map((field) => [field.name, validateField(field, formValues[field.name])]).filter(([, message]) => message));
     setFieldErrors(nextErrors);
     setTouchedFields(Object.fromEntries(fields.map((field) => [field.name, true])));
-    setFormFeedback(Object.keys(nextErrors).length ? '' : 'Thông tin hợp lệ. Phần gửi và lưu sẽ được nối ở bước tiếp theo.');
+    setSubmissionError('');
+    if (Object.keys(nextErrors).length) return;
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/hw2/dossiers/${encodeURIComponent(playerID)}/appeals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers: formValues }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (result.errors) setFieldErrors(result.errors);
+        throw new Error(result.message || 'Không thể gửi kháng nghị.');
+      }
+      setSubmission(result.data);
+    } catch (submitError) {
+      setSubmissionError(submitError.message || 'Không kết nối được tới máy chủ.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!playerID) {
@@ -176,7 +200,7 @@ export default function HomeworkTwoPage() {
               <h2>Gửi nội dung kháng nghị</h2>
               <p>Các trường được cấu hình theo dossier hiện tại của {dossier.player.displayName}.</p>
             </div>
-            <form className="appeal-form" onSubmit={handleAppealPreview} noValidate>
+            <form className="appeal-form" onSubmit={handleAppealSubmit} noValidate>
               {(dossier.appealForm || []).map((field) => {
                 const fieldId = `appeal-${field.name}`;
                 const errorId = `${fieldId}-error`;
@@ -188,6 +212,7 @@ export default function HomeworkTwoPage() {
                   value,
                   required: field.required,
                   maxLength: field.maxLength,
+                  disabled: isSubmitting || Boolean(submission),
                   'aria-invalid': invalid,
                   'aria-describedby': `${fieldId}-help${invalid ? ` ${errorId}` : ''}`,
                   onChange: (event) => handleFieldChange(field, event.target.value),
@@ -219,8 +244,11 @@ export default function HomeworkTwoPage() {
                 );
               })}
               <div className="appeal-form-footer">
-                <button className="secondary-button" type="submit">Kiểm tra nội dung</button>
-                {formFeedback && <p role="status">{formFeedback}</p>}
+                <button className="secondary-button" type="submit" disabled={isSubmitting || Boolean(submission)}>
+                  {isSubmitting ? 'Đang gửi…' : submission ? 'Đã gửi kháng nghị' : 'Gửi kháng nghị'}
+                </button>
+                {submission && <p className="appeal-submit-success" role="status">Đã lưu kháng nghị lúc {formatDate(submission.submittedAt)}.</p>}
+                {submissionError && <p className="appeal-submit-error" role="alert">{submissionError}</p>}
               </div>
             </form>
           </section>
