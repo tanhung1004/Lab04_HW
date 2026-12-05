@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import UndoStack from '../utils/UndoStack.js';
 
@@ -57,6 +57,11 @@ export default function HomeworkOnePage() {
   const retryLoad = () => loadDeck(undefined);
   const firstCard = remainingCards[0];
   const completedCount = (deck?.cards?.length || 0) - remainingCards.length;
+  const metrics = useMemo(() => {
+    const chosen = swipeActions.filter((action) => action.direction === 'right').length;
+    const passed = swipeActions.filter((action) => action.direction === 'left').length;
+    return { chosen, passed, score: chosen * 2 - passed };
+  }, [swipeActions]);
 
   const swipeCard = (direction) => {
     if (!firstCard || transitionLock.current) return;
@@ -129,6 +134,15 @@ export default function HomeworkOnePage() {
           </div>
           {status === 'ready' && firstCard && <span className="deck-count">{String(completedCount + 1).padStart(2, '0')} / {String(deck.cards.length).padStart(2, '0')}</span>}
         </div>
+
+        {status === 'ready' && (
+          <div className="deck-metrics" aria-label="Thống kê lượt chơi">
+            <div className="metric-score"><span>ĐIỂM</span><strong>{metrics.score > 0 ? `+${metrics.score}` : metrics.score}</strong></div>
+            <div className="metric-item"><span>ĐÃ CHỌN</span><strong>{metrics.chosen}</strong></div>
+            <div className="metric-item"><span>ĐÃ BỎ QUA</span><strong>{metrics.passed}</strong></div>
+            <p>Chọn phải +2 · Bỏ qua trái −1</p>
+          </div>
+        )}
 
         {status === 'loading' && (
           <div className="deck-message" role="status">
