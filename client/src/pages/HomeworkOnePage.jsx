@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const deckSlug = 'hen-ho-nhung-khong-yeu';
@@ -8,6 +8,13 @@ export default function HomeworkOnePage() {
   const [deck, setDeck] = useState(null);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
+  const [remainingCards, setRemainingCards] = useState([]);
+  const [swipeActions, setSwipeActions] = useState([]);
+  const [dragX, setDragX] = useState(0);
+  const [swipeDirection, setSwipeDirection] = useState('');
+  const pointerStart = useRef(null);
+  const swipeLock = useRef(false);
+  const transitionTimer = useRef(null);
 
   const loadDeck = useCallback(async (signal) => {
     setStatus('loading');
@@ -22,7 +29,10 @@ export default function HomeworkOnePage() {
       }
 
       setDeck(result.data);
-      setStatus(result.data.cards?.length ? 'ready' : 'empty');
+      const cards = result.data.cards || [];
+      setRemainingCards(cards);
+      setSwipeActions([]);
+      setStatus(cards.length ? 'ready' : 'empty');
     } catch (loadError) {
       if (loadError.name === 'AbortError') return;
       setError(loadError.message || 'Không kết nối được tới máy chủ.');
@@ -33,11 +43,58 @@ export default function HomeworkOnePage() {
   useEffect(() => {
     const controller = new AbortController();
     loadDeck(controller.signal);
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      window.clearTimeout(transitionTimer.current);
+    };
   }, [loadDeck]);
 
   const retryLoad = () => loadDeck(undefined);
-  const firstCard = deck?.cards?.[0];
+  const firstCard = remainingCards[0];
+  const completedCount = (deck?.cards?.length || 0) - remainingCards.length;
+
+  const swipeCard = (direction) => {
+    if (!firstCard || swipeLock.current) return;
+
+    swipeLock.current = true;
+    setSwipeDirection(direction);
+    transitionTimer.current = window.setTimeout(() => {
+      setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction }]);
+      setRemainingCards((cards) => cards.slice(1));
+      setDragX(0);
+      setSwipeDirection('');
+      swipeLock.current = false;
+    }, 220);
+  };
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    pointerStart.current = { x: event.clientX, pointerId: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event) => {
+    if (pointerStart.current?.pointerId !== event.pointerId || swipeLock.current) return;
+    setDragX(event.clientX - pointerStart.current.x);
+  };
+
+  const handlePointerUp = (event) => {
+    if (pointerStart.current?.pointerId !== event.pointerId) return;
+    const distance = event.clientX - pointerStart.current.x;
+    pointerStart.current = null;
+    if (Math.abs(distance) >= 90) {
+      swipeCard(distance > 0 ? 'right' : 'left');
+    } else {
+      setDragX(0);
+    }
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      swipeCard(event.key === 'ArrowRight' ? 'right' : 'left');
+    }
+  };
 
   return (
     <section className="detail-page homework-one-page">
@@ -52,7 +109,7 @@ export default function HomeworkOnePage() {
             <p className="deck-kicker">BỘ THẺ ĐANG CHƠI</p>
             <h2 id="deck-title">{deck?.title || 'Hẹn Hò Nhưng Không Yêu'}</h2>
           </div>
-          {status === 'ready' && <span className="deck-count">01 / {deck.cards.length.toString().padStart(2, '0')}</span>}
+          {status === 'ready' && firstCard && <span className="deck-count">{String(completedCount + 1).padStart(2, '0')} / {String(deck.cards.length).padStart(2, '0')}</span>}
         </div>
 
         {status === 'loading' && (
@@ -78,9 +135,22 @@ export default function HomeworkOnePage() {
         )}
 
         {status === 'ready' && firstCard && (
-          <article className="prompt-card">
+          <article
+            className={`prompt-card${swipeDirection ? ` is-swiping-${swipeDirection}` : ''}`}
+            style={!swipeDirection ? {
+              transform: `translate3d(${dragX}px, 0, 0) rotate(${dragX / 22}deg)`,
+              transition: dragX ? 'none' : undefined,
+            } : undefined}
+            tabIndex={0}
+            aria-label={`${firstCard.prompt}. Dùng phím mũi tên trái hoặc phải để chọn.`}
+            onKeyDown={handleKeyDown}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={() => { pointerStart.current = null; setDragX(0); }}
+          >
             <div className="prompt-card-topline">
-              <span className="prompt-card-index">CARD 01</span>
+              <span className="prompt-card-index">CARD {String(completedCount + 1).padStart(2, '0')}</span>
               {firstCard.tags?.length > 0 && <span className="prompt-card-tag">{firstCard.tags[0]}</span>}
             </div>
             {firstCard.imageUrl && <img className="prompt-card-image" src={firstCard.imageUrl} alt="" />}
@@ -88,6 +158,26 @@ export default function HomeworkOnePage() {
             <h3>{firstCard.prompt}</h3>
             {firstCard.description && <p className="prompt-card-description">{firstCard.description}</p>}
           </article>
+        )}
+
+        {status === 'ready' && !firstCard && (
+          <div className="deck-message" role="status">
+            <h3>Bạn đã xem hết bộ thẻ</h3>
+            <p>Đã chọn {swipeActions.length} thẻ. Có thể tải lại bộ thẻ để bắt đầu lượt mới.</p>
+            <button className="secondary-button" type="button" onClick={retryLoad}>Chơi lại</button>
+          </div>
+        )}
+
+        {status === 'ready' && firstCard && (
+          <div className="swipe-controls" aria-label="Chọn hướng cho thẻ">
+            <button className="swipe-button swipe-button-left" type="button" onClick={() => swipeCard('left')} aria-label="Bỏ qua thẻ">
+              <span aria-hidden="true">←</span> Bỏ qua
+            </button>
+            <p>Dùng phím ← → hoặc kéo thẻ</p>
+            <button className="swipe-button swipe-button-right" type="button" onClick={() => swipeCard('right')} aria-label="Chọn thẻ">
+              Chọn <span aria-hidden="true">→</span>
+            </button>
+          </div>
         )}
       </section>
     </section>

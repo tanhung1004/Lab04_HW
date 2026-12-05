@@ -62,7 +62,11 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .deck-kicker { margin-bottom: 6px; color: var(--green); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; }
 .deck-heading h2 { margin: 0; font-size: 21px; }
 .deck-count { padding: 7px 10px; border: 1px solid #2a3d53; border-radius: 7px; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; white-space: nowrap; }
-.prompt-card { position: relative; min-height: 290px; overflow: hidden; padding: 28px; border: 1px solid #2c5461; border-radius: 12px; background: radial-gradient(ellipse at 90% 0%, #064d5544, transparent 48%), linear-gradient(140deg, #18273a, #111827 72%); }
+.prompt-card { position: relative; min-height: 290px; overflow: hidden; padding: 28px; border: 1px solid #2c5461; border-radius: 12px; background: radial-gradient(ellipse at 90% 0%, #064d5544, transparent 48%), linear-gradient(140deg, #18273a, #111827 72%); cursor: grab; touch-action: pan-y; user-select: none; }
+.prompt-card:active { cursor: grabbing; }
+.prompt-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.prompt-card.is-swiping-left { transform: translate3d(-140%, 0, 0) rotate(-14deg) !important; opacity: 0; transition: transform .22s ease, opacity .22s ease; }
+.prompt-card.is-swiping-right { transform: translate3d(140%, 0, 0) rotate(14deg) !important; opacity: 0; transition: transform .22s ease, opacity .22s ease; }
 .prompt-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .prompt-card-index { color: var(--cyan); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .1em; }
 .prompt-card-tag { padding: 5px 9px; border-radius: 20px; background: #183b3a; color: #72e7bd; font-size: 11px; }
@@ -78,6 +82,12 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 @keyframes spin { to { transform: rotate(360deg); } }
 .secondary-button { margin-top: 10px; padding: 9px 13px; border: 1px solid #365064; border-radius: 7px; background: #142034; color: #dce8f6; font: inherit; font-size: 13px; cursor: pointer; }
 .secondary-button:hover { border-color: var(--cyan); color: var(--cyan); }
+.swipe-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; }
+.swipe-controls p { margin: 0; color: #7f8ca2; font-size: 12px; text-align: center; }
+.swipe-button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #33455c; border-radius: 8px; background: #111b2c; color: #dce3ed; font: inherit; font-size: 13px; cursor: pointer; }
+.swipe-button span { font-size: 17px; }
+.swipe-button-left:hover { border-color: #f5a38b; color: #ffc0ad; }
+.swipe-button-right:hover { border-color: var(--green); color: var(--green); }
 .not-found { padding: 80px 0; }
 .not-found h1 { font-size: 44px; }
 @media (max-width: 700px) {
@@ -93,4 +103,6 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
   .prompt-card { min-height: 270px; padding: 22px; }
   .prompt-card-label { margin-top: 44px; }
   .prompt-card-image { top: 48px; right: 20px; width: 64px; height: 64px; }
+  .swipe-controls { flex-wrap: wrap; }
+  .swipe-controls p { order: -1; width: 100%; }
 }
