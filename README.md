@@ -16,6 +16,8 @@ API đọc deck Homework 1: `GET /api/hw1/decks/hen-ho-nhung-khong-yeu`. Dữ li
 
 API đọc dossier Homework 2: `GET /api/hw2/dossiers/:playerID`. Dossier mẫu chỉ có thông tin trung tính để dựng luồng; thay bằng dữ liệu trong case study khi có đặc tả đầy đủ.
 
+Gửi appeal: `POST /api/hw2/dossiers/:playerID/appeals` với body `{ "answers": { "fieldName": "value" } }`. Server kiểm tra hạn, cấu hình field và ngăn gửi lặp cho cùng dossier.
+
 ## Khung thư mục
 
 ```text

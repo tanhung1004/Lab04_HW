@@ -8,7 +8,7 @@ const router = Router();
 router.get('/:playerID', async (req, res) => {
   const playerID = req.params.playerID.trim().toLowerCase();
 
-  if (!/^[a-z0-9-]+$/.test(playerID)) {
+  if (!/^[a-z0-9_-]+$/.test(playerID)) {
     return res.status(400).json({ message: 'Mã người chơi không hợp lệ.' });
   }
 
@@ -23,7 +23,15 @@ router.get('/:playerID', async (req, res) => {
       return res.status(404).json({ message: 'Không tìm thấy hồ sơ người chơi.' });
     }
 
-    return res.json({ data: dossier });
+    const existingAppeal = await Appeal.findOne({ dossier: dossier._id })
+      .select('_id status submittedAt')
+      .lean();
+
+    return res.json({ data: { ...dossier, existingAppeal: existingAppeal ? {
+      id: existingAppeal._id,
+      status: existingAppeal.status,
+      submittedAt: existingAppeal.submittedAt,
+    } : null } });
   } catch (error) {
     console.error('Không thể đọc dossier:', error.message);
     return res.status(500).json({ message: 'Không thể tải hồ sơ lúc này.' });
@@ -33,7 +41,7 @@ router.get('/:playerID', async (req, res) => {
 router.post('/:playerID/appeals', async (req, res) => {
   const playerID = req.params.playerID.trim().toLowerCase();
 
-  if (!/^[a-z0-9-]+$/.test(playerID)) {
+  if (!/^[a-z0-9_-]+$/.test(playerID)) {
     return res.status(400).json({ message: 'Mã người chơi không hợp lệ.' });
   }
 
@@ -64,7 +72,12 @@ router.post('/:playerID/appeals', async (req, res) => {
 
     const errors = {};
     const normalizedAnswers = fields.map((field) => {
-      const value = String(answers[field.name] ?? '').trim();
+      const rawValue = answers[field.name] ?? '';
+      if (typeof rawValue !== 'string') {
+        errors[field.name] = 'Giá trị phải là văn bản.';
+        return { name: field.name, value: '' };
+      }
+      const value = rawValue.trim();
       if (field.required && !value) errors[field.name] = `${field.label} là bắt buộc.`;
       else if (value && field.minLength && value.length < field.minLength) errors[field.name] = `Nhập ít nhất ${field.minLength} ký tự.`;
       else if (value && field.maxLength && value.length > field.maxLength) errors[field.name] = `Không nhập quá ${field.maxLength} ký tự.`;
@@ -99,6 +112,9 @@ router.post('/:playerID/appeals', async (req, res) => {
 
     return res.status(201).json({ data: { id: appeal.id, status: appeal.status, submittedAt: appeal.submittedAt } });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'Hồ sơ này đã có kháng nghị được gửi.' });
+    }
     console.error('Không thể lưu appeal:', error.message);
     return res.status(500).json({ message: 'Không thể gửi kháng nghị lúc này.' });
   }

@@ -116,6 +116,7 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .appeal-form-footer p { margin: 0; color: var(--green); font-size: 12px; }
 .appeal-form-footer .appeal-submit-error { color: #ff9e95; }
 .appeal-form-footer button:disabled { opacity: .6; cursor: not-allowed; }
+.appeal-expired-note { margin: 0; padding: 11px 12px; border: 1px solid #704449; border-radius: 7px; background: #29191f; color: #ffaaa2; font-size: 12px; }
 .homework-one-page { max-width: 920px; }
 .deck-section { margin-top: 34px; padding: 24px; border: 1px solid #26364c; border-radius: 14px; background: #0c1321e8; }
 .deck-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 20px; }

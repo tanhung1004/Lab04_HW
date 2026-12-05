@@ -10,7 +10,7 @@ const answerSchema = new mongoose.Schema(
 
 const appealSchema = new mongoose.Schema(
   {
-    dossier: { type: mongoose.Schema.Types.ObjectId, ref: 'HomeworkTwoDossier', required: true },
+    dossier: { type: mongoose.Schema.Types.ObjectId, ref: 'HomeworkTwoDossier', required: true, unique: true },
     playerID: { type: String, required: true, lowercase: true, trim: true },
     caseID: { type: String, required: true, trim: true },
     answers: { type: [answerSchema], default: [] },

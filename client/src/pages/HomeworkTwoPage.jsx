@@ -31,6 +31,16 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
+function formatCaseStatus(status, hasSubmission) {
+  if (hasSubmission) return 'Đã gửi kháng nghị';
+  const labels = {
+    'appeal-open': 'Đang mở kháng nghị',
+    'under-review': 'Đang xem xét',
+    resolved: 'Đã có kết quả',
+  };
+  return labels[status] || status || 'Chưa rõ trạng thái';
+}
+
 export default function HomeworkTwoPage() {
   const { playerID } = useParams();
   const [dossier, setDossier] = useState(null);
@@ -69,7 +79,7 @@ export default function HomeworkTwoPage() {
         setTouchedFields({});
         setIsSubmitting(false);
         setSubmissionError('');
-        setSubmission(null);
+        setSubmission(data.existingAppeal || null);
         setStatus('ready');
       })
       .catch((loadError) => {
@@ -165,7 +175,7 @@ export default function HomeworkTwoPage() {
               <h1>{dossier.player.displayName}</h1>
               <p className="detail-lead">{[dossier.player.game, dossier.player.team].filter(Boolean).join(' · ') || 'Hồ sơ người chơi'}</p>
             </div>
-            <span className="case-status">{dossier.case.status}</span>
+            <span className="case-status">{formatCaseStatus(dossier.case.status, Boolean(submission))}</span>
           </div>
 
           <article className="case-card">
@@ -179,7 +189,7 @@ export default function HomeworkTwoPage() {
             </div>
             {dossier.case.imageUrl && (
               <figure className="case-study-figure">
-                <img src={dossier.case.imageUrl} alt="Himass và Tấn Vũ trong hình case study" />
+                <img src={dossier.case.imageUrl} alt="Himass và Tấn Vũ trong hình case study" onError={(event) => { event.currentTarget.closest('figure').hidden = true; }} />
                 <figcaption><a href={dossier.case.imageUrl} target="_blank" rel="noreferrer">Nguồn ảnh: Tuổi Trẻ ↗</a></figcaption>
               </figure>
             )}
@@ -189,8 +199,8 @@ export default function HomeworkTwoPage() {
 
           <section className="evidence-section">
             <h2>Thông tin hồ sơ</h2>
-            {dossier.case.evidence.length ? (
-              <ul>{dossier.case.evidence.map((item) => <li key={`${item.label}-${item.url}`}><strong>{item.label}</strong><span>{item.description}</span>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Mở liên kết ↗</a>}</li>)}</ul>
+            {dossier.case.evidence?.length ? (
+              <ul>{dossier.case.evidence.map((item) => <li key={`${item.label}-${item.url}`}><strong>{item.label}</strong>{item.description && <span>{item.description}</span>}{item.url && <a href={item.url} target="_blank" rel="noreferrer">Mở liên kết ↗</a>}</li>)}</ul>
             ) : <p>Chưa có tài liệu đính kèm trong dữ liệu minh họa.</p>}
           </section>
 
@@ -201,6 +211,7 @@ export default function HomeworkTwoPage() {
               <p>Các trường được cấu hình theo dossier hiện tại của {dossier.player.displayName}.</p>
             </div>
             <form className="appeal-form" onSubmit={handleAppealSubmit} noValidate>
+              {slaTimer.isExpired && <p className="appeal-expired-note" role="status">Đã quá hạn kháng nghị. Form đã khóa.</p>}
               {(dossier.appealForm || []).map((field) => {
                 const fieldId = `appeal-${field.name}`;
                 const errorId = `${fieldId}-error`;
@@ -212,7 +223,7 @@ export default function HomeworkTwoPage() {
                   value,
                   required: field.required,
                   maxLength: field.maxLength,
-                  disabled: isSubmitting || Boolean(submission),
+                  disabled: isSubmitting || Boolean(submission) || slaTimer.isExpired,
                   'aria-invalid': invalid,
                   'aria-describedby': `${fieldId}-help${invalid ? ` ${errorId}` : ''}`,
                   onChange: (event) => handleFieldChange(field, event.target.value),
@@ -244,8 +255,8 @@ export default function HomeworkTwoPage() {
                 );
               })}
               <div className="appeal-form-footer">
-                <button className="secondary-button" type="submit" disabled={isSubmitting || Boolean(submission)}>
-                  {isSubmitting ? 'Đang gửi…' : submission ? 'Đã gửi kháng nghị' : 'Gửi kháng nghị'}
+                <button className="secondary-button" type="submit" disabled={isSubmitting || Boolean(submission) || slaTimer.isExpired}>
+                  {isSubmitting ? 'Đang gửi…' : submission ? 'Đã gửi kháng nghị' : slaTimer.isExpired ? 'Đã hết hạn' : 'Gửi kháng nghị'}
                 </button>
                 {submission && <p className="appeal-submit-success" role="status">Đã lưu kháng nghị lúc {formatDate(submission.submittedAt)}.</p>}
                 {submissionError && <p className="appeal-submit-error" role="alert">{submissionError}</p>}
