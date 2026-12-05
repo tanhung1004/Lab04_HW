@@ -21,9 +21,9 @@ server/                 Express API, cấu hình DB và model
   src/routes/            API routes
 ```
 
-## Kế hoạch làm bài
+## Task decomposition
 
-Mỗi chặng nên được hoàn thiện, xem lại diff và commit riêng. Có thể dùng các commit gợi ý bên dưới; chưa tạo commit cho đến khi thống nhất nội dung từng chặng.
+Xem [TASK_DECOMPOSITION.md](./TASK_DECOMPOSITION.md) để biết phạm vi, tiêu chí hoàn thành, thứ tự phụ thuộc và commit gợi ý cho từng task của Homework 1 và Homework 2.
 
 ### Chặng 0 — Khung dự án
 
@@ -32,25 +32,6 @@ Mỗi chặng nên được hoàn thiện, xem lại diff và commit riêng. Có
 - [x] Tạo Express API và endpoint kiểm tra trạng thái.
 - [x] Ghi hướng dẫn chạy và cấu hình môi trường.
 - Commit gợi ý: `chore: scaffold lab04 full-stack workspace`
-
-### Homework 1 — Interactive Card-Swipe Deck
-
-1. **Mô hình dữ liệu và API** — tạo model card/deck, kết nối MongoDB và API đọc bộ thẻ. `feat(hw1): add card deck API`
-2. **Giao diện bộ thẻ** — hiển thị thẻ hiện tại, trạng thái deck rỗng/hết thẻ và dữ liệu từ API. `feat(hw1): build swipe deck view`
-3. **Tương tác swipe** — xử lý pointer/touch và bàn phím, chuyển thẻ theo hàng đợi. `feat(hw1): add pointer and keyboard swipes`
-4. **Undo LIFO** — lưu lịch sử bằng stack riêng và khôi phục đúng thứ tự. `feat(hw1): add LIFO undo stack`
-5. **Điểm số suy diễn** — tính metrics từ trạng thái deck và lịch sử, không lưu state điểm trùng lặp. `feat(hw1): derive deck scores`
-6. **Hoàn thiện bài** — xử lý biên, trạng thái tải/lỗi, responsive và cập nhật hướng dẫn. `feat(hw1): polish card swipe experience`
-
-### Homework 2 — Esports Fair-Play Appeal Tribunal
-
-1. **Mô hình hồ sơ và API** — tạo player/case dossier, API lấy hồ sơ theo ID. `feat(hw2): add player dossier API`
-2. **Điều hướng hồ sơ** — trang dossier động `/dossier/:playerID`, xử lý ID không hợp lệ/không tìm thấy. `feat(hw2): add dynamic dossier route`
-3. **Form kháng nghị** — form theo ngữ cảnh hồ sơ, validate realtime và hiển thị lỗi dễ hiểu. `feat(hw2): build validated appeal form`
-4. **SLA timer** — viết `useAppealSlaTimer()` dựa trên deadline và system clock delta; xử lý refresh/tab ngủ. `feat(hw2): add drift-resistant SLA timer`
-5. **Gửi và lưu kháng nghị** — API lưu hồ sơ kháng nghị và trạng thái gửi. `feat(hw2): persist appeal submissions`
-6. **AI failure audit** — ghi `AI_FAILURE_AUDIT.md` phân tích rủi ro/giới hạn kiến trúc và cách giảm thiểu. `docs(hw2): add AI failure audit`
-7. **Hoàn thiện bài** — loading/error/empty states, responsive và cập nhật hướng dẫn. `feat(hw2): polish appeal tribunal`
 
 ## Ghi chú
 
