@@ -75,6 +75,11 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .case-card { padding: 25px; border: 1px solid #2f9869; border-radius: 12px; background: linear-gradient(145deg, #142031, #0e1522); }
 .case-card-topline { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 27px; color: #92a1b7; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .04em; }
 .case-card h2 { margin-bottom: 12px; font-size: 25px; }
+.sla-clock { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 20px; padding: 13px 15px; border: 1px solid #315164; border-radius: 8px; background: #10202d; }
+.sla-clock span { color: #8ca5b6; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em; }
+.sla-clock strong { color: var(--cyan); font-family: 'DM Mono', monospace; font-size: 18px; white-space: nowrap; }
+.sla-clock-expired { border-color: #704449; background: #29191f; }
+.sla-clock-expired span, .sla-clock-expired strong { color: #ff9d96; }
 .case-card > p { margin: 0; color: #bcc6d6; line-height: 1.65; }
 .case-study-figure { margin: 18px 0; }
 .case-study-figure img { display: block; width: 100%; max-height: 420px; border: 1px solid #33465d; border-radius: 9px; object-fit: cover; object-position: center 35%; }

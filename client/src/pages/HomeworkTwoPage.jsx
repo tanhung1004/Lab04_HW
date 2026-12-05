@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import useAppealSlaTimer from '../hooks/useAppealSlaTimer.js';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -40,6 +41,7 @@ export default function HomeworkTwoPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [touchedFields, setTouchedFields] = useState({});
   const [formFeedback, setFormFeedback] = useState('');
+  const slaTimer = useAppealSlaTimer(dossier?.case?.appealDeadlineAt);
 
   useEffect(() => {
     if (!playerID) {
@@ -145,6 +147,12 @@ export default function HomeworkTwoPage() {
           <article className="case-card">
             <div className="case-card-topline"><span>{dossier.case.caseID}</span><span>HẠN KHÁNG NGHỊ · {formatDate(dossier.case.appealDeadlineAt)}</span></div>
             <h2>{dossier.case.title}</h2>
+            <div className={`sla-clock${slaTimer.isExpired ? ' sla-clock-expired' : ''}`}>
+              <span>{slaTimer.isExpired ? 'ĐÃ HẾT HẠN KHÁNG NGHỊ' : 'THỜI GIAN CÒN LẠI'}</span>
+              <strong role="timer" aria-label={slaTimer.isExpired ? 'Đã hết hạn' : `Còn ${slaTimer.formatted}`}>
+                {slaTimer.formatted}
+              </strong>
+            </div>
             {dossier.case.imageUrl && (
               <figure className="case-study-figure">
                 <img src={dossier.case.imageUrl} alt="Himass và Tấn Vũ trong hình case study" />
