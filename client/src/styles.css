@@ -165,6 +165,7 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .prompt-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .prompt-card.is-swiping-left { transform: translate3d(-140%, 0, 0) rotate(-14deg) !important; opacity: 0; transition: transform .22s ease, opacity .22s ease; }
 .prompt-card.is-swiping-right { transform: translate3d(140%, 0, 0) rotate(14deg) !important; opacity: 0; transition: transform .22s ease, opacity .22s ease; }
+.prompt-card.is-swiping-up { transform: translate3d(0, -140%, 0) rotate(0) !important; opacity: 0; transition: transform .22s ease, opacity .22s ease; }
 .prompt-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .prompt-card-index { color: var(--cyan); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .1em; }
 .prompt-card-tag { padding: 5px 9px; border-radius: 20px; background: #183b3a; color: #72e7bd; font-size: 11px; }

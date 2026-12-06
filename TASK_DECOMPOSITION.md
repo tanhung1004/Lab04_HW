@@ -75,7 +75,7 @@ Chưa build/preview toàn SPA vì dependencies chưa được cài trong workspa
 | ID | Task | Phạm vi | Tiêu chí hoàn thành | Commit gợi ý |
 |---|---|---|---|---|
 | H4-1 | Tách SwipeDeck theo contract | Tạo `SwipeDeck.jsx`; pointer events; map `ArrowLeft`, `ArrowRight`, `ArrowUp` thành action; `Backspace` gọi undo; giữ stack LIFO. | Input contract hoạt động trên thẻ hiện hành; Backspace không gây browser navigation; Undo trả đúng thẻ. | `refactor(hw4): extract swipe deck contract` |
-| H4-2 | Cập nhật luật score bất đối xứng | Dùng giá trị contract trong slide: LIKE `+10`, action còn lại `−5`; tính score bằng reduce/useMemo từ history, không lưu score riêng. | Swipe/undo luôn cho cùng score khi cùng history; công thức được ghi rõ cạnh UI. | `feat(hw4): align derived swipe scoring` |
+| H4-2 | Cập nhật luật score bất đối xứng | Dùng giá trị contract: LIKE `+10`, các action khác gồm UP `−5`; tính score bằng reduce/useMemo từ history, không lưu score riêng. | Swipe/undo luôn cho cùng score khi cùng history; công thức được ghi rõ cạnh UI. | `feat(hw4): align derived swipe scoring` |
 | H4-3 | Hoàn thiện persistence/API HW4 | Thêm model Swipe; async `GET /api/profiles` và `POST /api/swipe`; yêu cầu `MONGODB_URI`; giữ cú pháp Mongoose 8 không dùng cờ kết nối deprecated. | Profile đọc từ MongoDB; thao tác swipe ghi nhận được bằng POST; thiếu URI báo lỗi khởi động rõ ràng. | `feat(hw4): persist swipe actions` |
 | H4-4 | Tách FairPlayAppealPortal | Tạo `FairPlayAppealPortal.jsx`; khai báo route `/dossier/himass` và `/dossier/tanvuu` theo contract, tái sử dụng dữ liệu/API dossier hiện có. | Hai URL mở đúng hồ sơ; các trang HW1/HW2/HW3 không bị đổi route hoặc state. | `refactor(hw4): extract fair-play appeal portal` |
 | H4-5 | Tạo disproportionality derived matrix | Xác định input/nhãn/so sánh của matrix theo slide đầy đủ; viết hàm tính thuần và memo hóa từ dossier data. | Matrix tái tính từ dữ liệu nguồn, không lưu derived values; trường hợp thiếu dữ liệu được thể hiện rõ. | `feat(hw4): derive disproportionality matrix` |
@@ -84,7 +84,7 @@ Chưa build/preview toàn SPA vì dependencies chưa được cài trong workspa
 
 **Phụ thuộc:** H4-1 → H4-2; H4-3 có thể làm độc lập sau H4-1; H4-4 → H4-5; H4-6 tích hợp portal sau khi endpoint giờ server sẵn sàng; H4-7 làm cuối.
 
-**Điểm cần chốt trước khi code H4:** slide cho thấy `ArrowUp` gọi `swipe('up')` nhưng không ghi rõ nó tương ứng action/điểm nào; slide cũng chưa nêu công thức/input chi tiết cho disproportionality matrix. Giữ các điểm này thành câu hỏi thay vì tự suy diễn.
+**Quy tắc đã chốt:** ArrowUp tạo action UP riêng và được tính ở nhánh non-LIKE `−5`; matrix chỉ dùng các dữ liệu dossier hiện có, không tự tạo giá trị hoặc weight. Nếu đề cung cấp mapping chi tiết hơn, thay các mặc định này theo rubric.
 
 ## Thứ tự làm chung
 
