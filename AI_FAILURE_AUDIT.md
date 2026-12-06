@@ -6,6 +6,8 @@ Homework 2 hiện dùng dossier trong MongoDB để hiển thị hồ sơ và c�
 
 **Hiện không có mô hình AI hoặc tự động chấm/phán quyết nào trong luồng này.** Các dossier Himass và TanVuu đang là dữ liệu seed trung tính để dựng UI; chúng không phải kết luận về người chơi. Ảnh case study được lấy từ URL Tuổi Trẻ do người dùng cung cấp.
 
+Homework 4 có bảng derived để đối chiếu status, số evidence, trạng thái decision và deadline của hai dossier. Schema hiện không có trường mức phạt/thời lượng xử lý; bảng chỉ nêu chênh lệch dữ liệu có sẵn và không kết luận bên nào bị xử lý bất tương xứng.
+
 ## Bản đồ luồng dữ liệu
 
 ```text
@@ -24,7 +26,7 @@ React dossier page → form validation → POST /api/hw2/dossiers/:playerID/appe
 |---|---|---|---|
 | Dossier sai người, thiếu hoặc dùng dữ liệu seed | Người nộp xem nhầm hồ sơ hoặc bị hiểu rằng dữ liệu minh họa là kết luận thật. | Route tra cứu theo `playerID`; trang ghi rõ nội dung trung tính; API trả 404 nếu không có dossier. | Trước khi dùng dữ liệu thật, đối chiếu ID và từng trường với đề/nguồn có thẩm quyền; không biến placeholder thành sự kiện. |
 | Field definition lỗi hoặc không khớp giữa client và server | Form có thể chặn nội dung hợp lệ hoặc nhận nội dung sai. | Client validate theo `appealForm`; server lặp lại required, độ dài, URL và option validation. | Giữ server là nơi quyết định cuối; khi thêm loại field mới, cập nhật cả schema, renderer và validator. |
-| Đồng hồ thiết bị sai, bị chỉnh hoặc tab bị ngủ | Countdown hiển thị sai hoặc nhảy sau khi người dùng quay lại. | Hook tính `deadline - Date.now()` mỗi nhịp và đồng bộ lại khi tab visible/focus; server từ chối submission quá hạn. | Không xem đồng hồ trình duyệt là bằng chứng thời gian; dùng thời gian server khi tiếp nhận để ghi `submittedAt`. |
+| Đồng hồ thiết bị sai, bị chỉnh hoặc tab bị ngủ | Countdown hiển thị sai hoặc nhảy sau khi người dùng quay lại. | Hook lấy mốc từ `GET /api/time`, áp dụng server offset khi tính từ deadline tuyệt đối, và đồng bộ lại khi tab visible/focus; API appeal tự kiểm tra deadline bằng clock phía server. Nếu đồng bộ giờ lỗi, UI báo đang dùng clock thiết bị. | Không xem đồng hồ trình duyệt là bằng chứng thời gian; ghi receipt/time theo server khi tiếp nhận appeal và giữ audit trail nếu cần đối soát. |
 | Gửi lặp hoặc hai request đồng thời | Một appeal có thể bị lưu nhiều lần nếu chỉ dựa vào trạng thái nút ở client. | Nút gửi bị khóa trong lúc request; API kiểm tra appeal đã tồn tại và unique index theo dossier chặn race condition; duplicate trả 409. | Nếu sau này hỗ trợ appeal lại, chuyển từ unique dossier sang policy/version hoặc idempotency key theo lần gửi. |
 | API/DB ngắt kết nối hoặc lưu thất bại | Người dùng tưởng appeal đã được nhận dù dữ liệu chưa lưu. | API trả lỗi; form giữ nội dung và báo lỗi; chỉ báo thành công sau HTTP 201. | Không xóa bản nháp khi lỗi; cân nhắc mã tiếp nhận để người dùng đối chiếu sau này. |
 | URL ảnh hoặc evidence ngoài không còn truy cập / nội dung thay đổi | Dossier thiếu ngữ cảnh hoặc người xem bị chuyển đến tài liệu không còn đúng. | URL ảnh được ghi kèm nguồn; evidence URL mở tab mới. | Xác minh nguồn, lưu thời điểm thu thập và metadata; không coi nội dung tại URL là bằng chứng đã được xác thực. |

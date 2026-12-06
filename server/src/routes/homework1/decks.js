@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
+import Card from '../../models/homework1/Card.js';
 import Deck from '../../models/homework1/Deck.js';
 
 const router = Router();
@@ -13,6 +14,7 @@ router.get('/:slug', async (req, res) => {
     const deck = await Deck.findOne({ slug: req.params.slug, isPublished: true })
       .populate({
         path: 'cards',
+        model: Card,
         select: 'slug prompt description imageUrl position tags',
         options: { sort: { position: 1 } },
       })

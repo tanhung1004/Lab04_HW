@@ -1,6 +1,6 @@
 # Lab 04 — Multi-Route SPA
 
-Khung dự án cho hai bài tập full-stack. Frontend dùng React, Vite và React Router; backend dùng Express và Mongoose.
+Ứng dụng SPA cho các Homework 1–4. Frontend dùng React, Vite và React Router; backend dùng Express và Mongoose.
 
 ## Chạy dự án
 
@@ -38,7 +38,7 @@ server/                 Express API, cấu hình DB và model
 
 ## Task decomposition
 
-Xem [TASK_DECOMPOSITION.md](./TASK_DECOMPOSITION.md) để biết phạm vi, tiêu chí hoàn thành, thứ tự phụ thuộc và commit gợi ý cho từng task của Homework 1 và Homework 2.
+Xem [TASK_DECOMPOSITION.md](./TASK_DECOMPOSITION.md) để biết phạm vi, tiêu chí hoàn thành, thứ tự phụ thuộc và commit gợi ý cho từng task của Homework 1–4.
 
 ### Chặng 0 — Khung dự án
 
