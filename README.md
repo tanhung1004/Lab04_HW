@@ -18,6 +18,8 @@ API đọc dossier Homework 2: `GET /api/hw2/dossiers/:playerID`. Dossier mẫu 
 
 Gửi appeal: `POST /api/hw2/dossiers/:playerID/appeals` với body `{ "answers": { "fieldName": "value" } }`. Server kiểm tra hạn, cấu hình field và ngăn gửi lặp cho cùng dossier.
 
+Homework 3 gallery: mở `http://localhost:5173/gallery`; query `photoId` chọn ảnh và đồng bộ trạng thái modal.
+
 ## Khung thư mục
 
 ```text
