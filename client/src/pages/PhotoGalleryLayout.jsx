@@ -14,10 +14,14 @@ const photos = [
 export default function PhotoGalleryLayout() {
   const [searchParams, setSearchParams] = useSearchParams();
   const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const galleryHeadingRef = useRef(null);
+  const openTriggerRef = useRef(null);
   const selectedPhotoId = searchParams.get('photoId');
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) || null;
 
-  const selectPhoto = (photo) => {
+  const selectPhoto = (photo, event) => {
+    openTriggerRef.current = event.currentTarget;
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set('photoId', photo.id);
     setSearchParams(nextParams, { preventScrollReset: true });
@@ -34,13 +38,23 @@ export default function PhotoGalleryLayout() {
       nextParams.delete('photoId');
       setSearchParams(nextParams, { preventScrollReset: true });
     }
+
+    const trigger = openTriggerRef.current;
+    window.requestAnimationFrame(() => {
+      if (trigger?.isConnected) trigger.focus();
+      else galleryHeadingRef.current?.focus();
+      openTriggerRef.current = null;
+    });
   };
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (selectedPhoto && !dialog.open) dialog.showModal();
+    if (selectedPhoto && !dialog.open) {
+      dialog.showModal();
+      window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+    }
     else if (!selectedPhoto && dialog.open) dialog.close();
   }, [selectedPhoto]);
 
@@ -48,7 +62,7 @@ export default function PhotoGalleryLayout() {
     <section className="detail-page photo-gallery-page">
       <Link className="back-link" to="/">← Tất cả bài tập</Link>
       <p className="eyebrow">HOMEWORK 3 · PHOTO GALLERY</p>
-      <h1>Photo Gallery</h1>
+      <h1 ref={galleryHeadingRef} tabIndex={-1}>Photo Gallery</h1>
       <p className="detail-lead">Chọn ảnh để xem ở kích thước lớn.</p>
 
       <div className="photo-gallery-grid" aria-label="Thư viện ảnh">
@@ -57,7 +71,7 @@ export default function PhotoGalleryLayout() {
             <button
               className={`photo-trigger${selectedPhotoId === photo.id ? ' is-selected' : ''}`}
               type="button"
-              onClick={() => selectPhoto(photo)}
+              onClick={(event) => selectPhoto(photo, event)}
               aria-label={`Chọn ảnh: ${photo.caption}`}
               aria-pressed={selectedPhotoId === photo.id}
             >
@@ -83,7 +97,7 @@ export default function PhotoGalleryLayout() {
           <div className="photo-dialog-content">
             <div className="photo-dialog-heading">
               <div><p className="eyebrow">PHOTO DETAIL</p><h2 id="photo-dialog-title">{selectedPhoto.caption}</h2></div>
-              <button className="photo-dialog-close" type="button" onClick={closePhoto} aria-label="Đóng ảnh">Đóng <span aria-hidden="true">×</span></button>
+              <button ref={closeButtonRef} className="photo-dialog-close" type="button" onClick={closePhoto} aria-label="Đóng ảnh">Đóng <span aria-hidden="true">×</span></button>
             </div>
             <img className="photo-dialog-image" src={selectedPhoto.src} alt={selectedPhoto.alt} />
             <p className="photo-dialog-source">Nguồn: {selectedPhoto.source}</p>
