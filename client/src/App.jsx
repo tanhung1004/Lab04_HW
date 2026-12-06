@@ -2,12 +2,14 @@ import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage.jsx';
 import HomeworkOnePage from './pages/HomeworkOnePage.jsx';
 import HomeworkTwoPage from './pages/HomeworkTwoPage.jsx';
+import PhotoGalleryLayout from './pages/PhotoGalleryLayout.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 const navItems = [
   { to: '/', label: 'Tổng quan', end: true },
   { to: '/homework-1', label: 'Homework 1' },
   { to: '/homework-2', label: 'Homework 2' },
+  { to: '/gallery', label: 'Homework 3' },
 ];
 
 export default function App() {
@@ -32,6 +34,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/homework-1" element={<HomeworkOnePage />} />
           <Route path="/homework-2" element={<HomeworkTwoPage />} />
+          <Route path="/gallery" element={<PhotoGalleryLayout />} />
           <Route path="/dossier/:playerID" element={<HomeworkTwoPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

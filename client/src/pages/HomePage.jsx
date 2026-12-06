@@ -17,6 +17,14 @@ const assignments = [
     path: '/homework-2',
     tags: ['Dynamic Dossier', 'Realtime Validation', 'SLA Timer'],
   },
+  {
+    number: '03',
+    title: 'Accessible Photo Gallery',
+    subtitle: 'PhotoGalleryLayout + Native Dialog',
+    description: 'Gallery đồng bộ ảnh đang chọn với URL và hỗ trợ xem ảnh trong modal accessible.',
+    path: '/gallery',
+    tags: ['useSearchParams', 'HTML dialog', 'Keyboard focus'],
+  },
 ];
 
 export default function HomePage() {
