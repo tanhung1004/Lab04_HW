@@ -10,6 +10,10 @@ export default class UndoStack {
     return this.#items.pop();
   }
 
+  peek() {
+    return this.#items.at(-1);
+  }
+
   clear() {
     this.#items.length = 0;
   }

@@ -14,6 +14,8 @@ Frontend mặc định chạy tại `http://localhost:5173`; API chạy tại `h
 
 API đọc deck Homework 1: `GET /api/hw1/decks/hen-ho-nhung-khong-yeu`. Dữ liệu mẫu hiện là câu hỏi khởi đầu và có thể thay bằng nội dung chính thức của đề. Score contract HW4 dùng LIKE `+10`, PASS/UP `−5` và được suy ra từ history.
 
+Homework 4 persistence: `GET /api/profiles` đọc profile đang hoạt động; `POST /api/swipe` ghi action `LIKE`, `PASS`, `UP` hoặc `UNDO`. Mỗi lượt chơi có `sessionId`; undo tham chiếu `targetSwipeId` và chỉ thành công một lần. Các endpoint này và seed script cần `MONGODB_URI`.
+
 API đọc dossier Homework 2: `GET /api/hw2/dossiers/:playerID`. Dossier mẫu chỉ có thông tin trung tính để dựng luồng; thay bằng dữ liệu trong case study khi có đặc tả đầy đủ.
 
 Gửi appeal: `POST /api/hw2/dossiers/:playerID/appeals` với body `{ "answers": { "fieldName": "value" } }`. Server kiểm tra hạn, cấu hình field và ngăn gửi lặp cho cùng dossier.

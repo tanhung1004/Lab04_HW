@@ -4,11 +4,13 @@ import UndoStack from '../utils/UndoStack.js';
 
 const deckSlug = 'hen-ho-nhung-khong-yeu';
 const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const createSessionId = () => globalThis.crypto?.randomUUID?.() || `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export default function HomeworkOnePage() {
+export default function SwipeDeck() {
   const [deck, setDeck] = useState(null);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
+  const [persistenceError, setPersistenceError] = useState('');
   const [remainingCards, setRemainingCards] = useState([]);
   const [swipeActions, setSwipeActions] = useState([]);
   const [dragX, setDragX] = useState(0);
@@ -20,6 +22,7 @@ export default function HomeworkOnePage() {
   const undoStack = useRef(new UndoStack());
   const cardElement = useRef(null);
   const focusAfterChange = useRef(false);
+  const sessionId = useRef('');
 
   const loadDeck = useCallback(async (signal) => {
     setStatus('loading');
@@ -34,9 +37,11 @@ export default function HomeworkOnePage() {
       }
 
       setDeck(result.data);
+      sessionId.current = createSessionId();
       const cards = result.data.cards || [];
       setRemainingCards(cards);
       setSwipeActions([]);
+      setPersistenceError('');
       undoStack.current.clear();
       setUndoDepth(0);
       setStatus(cards.length ? 'ready' : 'empty');
@@ -78,30 +83,65 @@ export default function HomeworkOnePage() {
     if (!firstCard || transitionLock.current) return;
 
     transitionLock.current = true;
+    setPersistenceError('');
     setSwipeDirection(direction);
-    transitionTimer.current = window.setTimeout(() => {
+    transitionTimer.current = window.setTimeout(async () => {
       const type = direction === 'right' ? 'LIKE' : direction === 'up' ? 'UP' : 'PASS';
-      const nextUndoDepth = undoStack.current.push({ card: firstCard, direction, type });
-      setUndoDepth(nextUndoDepth);
-      setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction, type }]);
-      focusAfterChange.current = true;
-      setRemainingCards((cards) => cards.slice(1));
-      setDragX(0);
-      setSwipeDirection('');
-      transitionLock.current = false;
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/swipe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profileId: firstCard.slug, action: type, sessionId: sessionId.current }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Không thể lưu thao tác swipe.');
+
+        const swipeId = result.data.id;
+        const nextUndoDepth = undoStack.current.push({ card: firstCard, direction, type, swipeId });
+        setUndoDepth(nextUndoDepth);
+        setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction, type, swipeId }]);
+        focusAfterChange.current = true;
+        setRemainingCards((cards) => cards.slice(1));
+      } catch (saveError) {
+        setPersistenceError(saveError.message || 'Không thể lưu thao tác swipe.');
+      } finally {
+        setDragX(0);
+        setSwipeDirection('');
+        transitionLock.current = false;
+      }
     }, 220);
   };
 
-  const undoSwipe = () => {
+  const undoSwipe = async () => {
     if (transitionLock.current || undoStack.current.isEmpty) return;
 
     transitionLock.current = true;
-    const previousSwipe = undoStack.current.pop();
-    setUndoDepth(undoStack.current.size);
-    setSwipeActions((actions) => actions.slice(0, -1));
-    focusAfterChange.current = true;
-    setRemainingCards((cards) => [previousSwipe.card, ...cards]);
-    window.setTimeout(() => { transitionLock.current = false; }, 0);
+    setPersistenceError('');
+    const previousSwipe = undoStack.current.peek();
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/swipe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profileId: previousSwipe.card.slug,
+          action: 'UNDO',
+          targetSwipeId: previousSwipe.swipeId,
+          sessionId: sessionId.current,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Không thể lưu thao tác undo.');
+
+      undoStack.current.pop();
+      setUndoDepth(undoStack.current.size);
+      setSwipeActions((actions) => actions.slice(0, -1));
+      focusAfterChange.current = true;
+      setRemainingCards((cards) => [previousSwipe.card, ...cards]);
+    } catch (undoError) {
+      setPersistenceError(undoError.message || 'Không thể lưu thao tác undo.');
+    } finally {
+      transitionLock.current = false;
+    }
   };
 
   const handlePointerDown = (event) => {
@@ -164,6 +204,8 @@ export default function HomeworkOnePage() {
             <p>LIKE +10 · PASS/UP −5</p>
           </div>
         )}
+
+        {persistenceError && <p className="deck-persistence-error" role="alert">{persistenceError}</p>}
 
         {status === 'loading' && (
           <div className="deck-message" role="status">

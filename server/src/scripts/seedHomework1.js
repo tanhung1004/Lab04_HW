@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { connectDatabase } from '../config/database.js';
 import Card from '../models/homework1/Card.js';
 import Deck from '../models/homework1/Deck.js';
+import Profile from '../models/homework1/Profile.js';
 
 const deckSlug = 'hen-ho-nhung-khong-yeu';
 
@@ -42,6 +43,16 @@ try {
       Card.findOneAndUpdate(
         { slug },
         { $set: fields, $setOnInsert: { slug } },
+        { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+      ),
+    ),
+  );
+
+  await Promise.all(
+    starterCards.map(({ slug, ...fields }) =>
+      Profile.findOneAndUpdate(
+        { profileId: slug },
+        { $set: { ...fields, isActive: true }, $setOnInsert: { profileId: slug } },
         { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
       ),
     ),

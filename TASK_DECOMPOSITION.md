@@ -46,7 +46,7 @@ Tài liệu này chia các homework thành các chặng độc lập về nghi�
 
 Homework 4 bổ sung contract chi tiết hơn, vì vậy đó là một lượt nâng cấp tích hợp lên HW1/HW2 chứ không phải lý do tạo ứng dụng/repo mới. Các điểm sẽ làm ở HW4 gồm component contract `SwipeDeck.jsx` và `FairPlayAppealPortal.jsx`, ma trận disproportionality chưa có trong HW2 hiện tại, resync SLA với server khi tab hiện lại, và endpoint swipe GET/POST theo contract.
 
-Chưa build/preview toàn SPA vì dependencies chưa được cài trong workspace. Dữ liệu dossier hiện là mẫu trung tính, chưa thay bằng nội dung case study chính thức.
+Build production của client đã chạy thành công trong quá trình H4. Dữ liệu dossier hiện là mẫu trung tính, chưa thay bằng nội dung case study chính thức.
 
 ## Homework 3 — Photo Gallery và Native Dialog
 
@@ -85,6 +85,8 @@ Chưa build/preview toàn SPA vì dependencies chưa được cài trong workspa
 **Phụ thuộc:** H4-1 → H4-2; H4-3 có thể làm độc lập sau H4-1; H4-4 → H4-5; H4-6 tích hợp portal sau khi endpoint giờ server sẵn sàng; H4-7 làm cuối.
 
 **Quy tắc đã chốt:** ArrowUp tạo action UP riêng và được tính ở nhánh non-LIKE `−5`; matrix chỉ dùng các dữ liệu dossier hiện có, không tự tạo giá trị hoặc weight. Nếu đề cung cấp mapping chi tiết hơn, thay các mặc định này theo rubric.
+
+**Tiến độ:** H4-1, H4-2 và H4-3 đã hoàn tất, mỗi task có commit riêng. H4-3 đã kiểm tra build client và luồng MongoDB/API trên database tạm; các bước tiếp theo là H4-4 đến H4-7.
 
 ## Thứ tự làm chung
 
