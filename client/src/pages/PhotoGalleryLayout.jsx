@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 const photos = [
@@ -12,6 +13,7 @@ const photos = [
 
 export default function PhotoGalleryLayout() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const dialogRef = useRef(null);
   const selectedPhotoId = searchParams.get('photoId');
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) || null;
 
@@ -20,6 +22,27 @@ export default function PhotoGalleryLayout() {
     nextParams.set('photoId', photo.id);
     setSearchParams(nextParams, { preventScrollReset: true });
   };
+
+  const closePhoto = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+  };
+
+  const handleDialogClose = () => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextParams.has('photoId')) {
+      nextParams.delete('photoId');
+      setSearchParams(nextParams, { preventScrollReset: true });
+    }
+  };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (selectedPhoto && !dialog.open) dialog.showModal();
+    else if (!selectedPhoto && dialog.open) dialog.close();
+  }, [selectedPhoto]);
 
   return (
     <section className="detail-page photo-gallery-page">
@@ -47,8 +70,26 @@ export default function PhotoGalleryLayout() {
           </article>
         ))}
       </div>
-      {selectedPhoto && <p className="photo-selection-status" role="status">Đang chọn ảnh <strong>{selectedPhoto.caption}</strong> · URL có `photoId={selectedPhoto.id}`.</p>}
       {selectedPhotoId && !selectedPhoto && <p className="photo-selection-error" role="alert">Không tìm thấy ảnh có mã “{selectedPhotoId}”.</p>}
+
+      <dialog
+        className="photo-dialog"
+        ref={dialogRef}
+        aria-labelledby="photo-dialog-title"
+        onClose={handleDialogClose}
+        onClick={(event) => { if (event.target === event.currentTarget) closePhoto(); }}
+      >
+        {selectedPhoto && (
+          <div className="photo-dialog-content">
+            <div className="photo-dialog-heading">
+              <div><p className="eyebrow">PHOTO DETAIL</p><h2 id="photo-dialog-title">{selectedPhoto.caption}</h2></div>
+              <button className="photo-dialog-close" type="button" onClick={closePhoto} aria-label="Đóng ảnh">Đóng <span aria-hidden="true">×</span></button>
+            </div>
+            <img className="photo-dialog-image" src={selectedPhoto.src} alt={selectedPhoto.alt} />
+            <p className="photo-dialog-source">Nguồn: {selectedPhoto.source}</p>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }
