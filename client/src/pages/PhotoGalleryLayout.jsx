@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 const photos = [
   {
@@ -11,6 +11,16 @@ const photos = [
 ];
 
 export default function PhotoGalleryLayout() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedPhotoId = searchParams.get('photoId');
+  const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) || null;
+
+  const selectPhoto = (photo) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('photoId', photo.id);
+    setSearchParams(nextParams, { preventScrollReset: true });
+  };
+
   return (
     <section className="detail-page photo-gallery-page">
       <Link className="back-link" to="/">← Tất cả bài tập</Link>
@@ -21,14 +31,24 @@ export default function PhotoGalleryLayout() {
       <div className="photo-gallery-grid" aria-label="Thư viện ảnh">
         {photos.map((photo) => (
           <article className="photo-tile" key={photo.id}>
-            <img src={photo.src} alt={photo.alt} loading="lazy" />
+            <button
+              className={`photo-trigger${selectedPhotoId === photo.id ? ' is-selected' : ''}`}
+              type="button"
+              onClick={() => selectPhoto(photo)}
+              aria-label={`Chọn ảnh: ${photo.caption}`}
+              aria-pressed={selectedPhotoId === photo.id}
+            >
+              <img src={photo.src} alt={photo.alt} loading="lazy" />
+            </button>
             <div className="photo-tile-caption">
               <div><h2>{photo.caption}</h2><p>Nguồn: {photo.source}</p></div>
-              <button type="button" aria-label={`Mở ảnh: ${photo.caption}`} disabled>Phóng to ↗</button>
+              <span className="photo-selected-label">{selectedPhotoId === photo.id ? 'Đang chọn' : 'Xem ảnh'}</span>
             </div>
           </article>
         ))}
       </div>
+      {selectedPhoto && <p className="photo-selection-status" role="status">Đang chọn ảnh <strong>{selectedPhoto.caption}</strong> · URL có `photoId={selectedPhoto.id}`.</p>}
+      {selectedPhotoId && !selectedPhoto && <p className="photo-selection-error" role="alert">Không tìm thấy ảnh có mã “{selectedPhotoId}”.</p>}
     </section>
   );
 }
