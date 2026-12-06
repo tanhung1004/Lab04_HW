@@ -86,7 +86,7 @@ Build production của client đã chạy thành công trong quá trình H4. D�
 
 **Quy tắc đã chốt:** ArrowUp tạo action UP riêng và được tính ở nhánh non-LIKE `−5`; matrix chỉ dùng các dữ liệu dossier hiện có, không tự tạo giá trị hoặc weight. Nếu đề cung cấp mapping chi tiết hơn, thay các mặc định này theo rubric.
 
-**Tiến độ:** H4-1, H4-2 và H4-3 đã hoàn tất, mỗi task có commit riêng. H4-3 đã kiểm tra build client và luồng MongoDB/API trên database tạm; các bước tiếp theo là H4-4 đến H4-7.
+**Tiến độ:** H4-1, H4-2, H4-3 và H4-4 đã hoàn tất, mỗi task có commit riêng. H4-3 đã kiểm tra build client và luồng MongoDB/API trên database tạm; H4-4 đã build thành công với hai route dossier cụ thể cùng route động. Các bước tiếp theo là H4-5 đến H4-7.
 
 ## Thứ tự làm chung
 

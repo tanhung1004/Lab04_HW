@@ -2,6 +2,7 @@ import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage.jsx';
 import HomeworkOnePage from './pages/HomeworkOnePage.jsx';
 import HomeworkTwoPage from './pages/HomeworkTwoPage.jsx';
+import FairPlayAppealPortal from './components/FairPlayAppealPortal.jsx';
 import PhotoGalleryLayout from './pages/PhotoGalleryLayout.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -35,7 +36,9 @@ export default function App() {
           <Route path="/homework-1" element={<HomeworkOnePage />} />
           <Route path="/homework-2" element={<HomeworkTwoPage />} />
           <Route path="/gallery" element={<PhotoGalleryLayout />} />
-          <Route path="/dossier/:playerID" element={<HomeworkTwoPage />} />
+          <Route path="/dossier/himass" element={<FairPlayAppealPortal playerID="himass" />} />
+          <Route path="/dossier/tanvuu" element={<FairPlayAppealPortal playerID="tanvuu" />} />
+          <Route path="/dossier/:playerID" element={<FairPlayAppealPortal />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
