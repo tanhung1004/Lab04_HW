@@ -223,6 +223,9 @@ export default function FairPlayAppealPortal({ playerID: dossierID }) {
                 {slaTimer.formatted}
               </strong>
             </div>
+            <p className={`sla-clock-sync${slaTimer.isClockSynced ? '' : ' sla-clock-sync-fallback'}`} role="status">
+              {slaTimer.clockStatus === 'syncing' ? 'Đang đồng bộ giờ với máy chủ…' : slaTimer.isClockSynced ? 'Đồng bộ giờ với máy chủ' : 'Không đồng bộ được; đang dùng giờ thiết bị.'}
+            </p>
             {dossier.case.imageUrl && (
               <figure className="case-study-figure">
                 <img src={dossier.case.imageUrl} alt="Himass và Tấn Vũ trong hình case study" onError={(event) => { event.currentTarget.closest('figure').hidden = true; }} />

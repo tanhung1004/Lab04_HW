@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 function formatDuration(milliseconds) {
   const totalSeconds = Math.ceil(milliseconds / 1000);
@@ -17,22 +19,61 @@ export default function useAppealSlaTimer(deadlineAt) {
   }, [deadlineAt]);
   const hasDeadline = Number.isFinite(deadlineMs);
   const [now, setNow] = useState(() => Date.now());
+  const [clockStatus, setClockStatus] = useState(hasDeadline ? 'syncing' : 'unavailable');
+  const offsetRef = useRef(0);
   const remainingMs = hasDeadline ? Math.max(0, deadlineMs - now) : null;
 
   useEffect(() => {
-    const syncToSystemClock = () => setNow(Date.now());
-    syncToSystemClock();
+    let active = true;
+    let currentRequest;
 
-    if (!hasDeadline) return undefined;
+    const updateDisplay = () => setNow(Date.now() + offsetRef.current);
 
-    const intervalId = window.setInterval(syncToSystemClock, 1000);
-    document.addEventListener('visibilitychange', syncToSystemClock);
-    window.addEventListener('focus', syncToSystemClock);
+    const syncWithServer = async () => {
+      currentRequest?.abort();
+      const controller = new AbortController();
+      currentRequest = controller;
+      const requestStartedAt = Date.now();
+
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/time`, { signal: controller.signal, cache: 'no-store' });
+        const result = await response.json();
+        const requestFinishedAt = Date.now();
+        if (!response.ok || !Number.isFinite(result.serverTime)) throw new Error('Invalid server time response');
+
+        if (!active) return;
+        offsetRef.current = result.serverTime - ((requestStartedAt + requestFinishedAt) / 2);
+        setClockStatus('synced');
+        updateDisplay();
+      } catch (error) {
+        if (!active || error.name === 'AbortError') return;
+        offsetRef.current = 0;
+        setClockStatus('fallback');
+        updateDisplay();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') syncWithServer();
+    };
+
+    if (!hasDeadline) {
+      setNow(Date.now());
+      setClockStatus('unavailable');
+      return undefined;
+    }
+
+    syncWithServer();
+    const intervalId = window.setInterval(updateDisplay, 1000);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', syncWithServer);
 
     return () => {
+      active = false;
+      currentRequest?.abort();
       window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', syncToSystemClock);
-      window.removeEventListener('focus', syncToSystemClock);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', syncWithServer);
     };
   }, [deadlineMs, hasDeadline]);
 
@@ -41,5 +82,7 @@ export default function useAppealSlaTimer(deadlineAt) {
     isExpired: hasDeadline && remainingMs === 0,
     remainingMs,
     formatted: hasDeadline ? formatDuration(remainingMs) : 'Chưa có thời hạn',
+    isClockSynced: clockStatus === 'synced',
+    clockStatus,
   };
 }
