@@ -60,9 +60,11 @@ export default function HomeworkOnePage() {
   const firstCard = remainingCards[0];
   const completedCount = (deck?.cards?.length || 0) - remainingCards.length;
   const metrics = useMemo(() => {
-    const chosen = swipeActions.filter((action) => action.direction === 'right').length;
-    const passed = swipeActions.filter((action) => action.direction === 'left').length;
-    return { chosen, passed, score: chosen * 2 - passed };
+    const chosen = swipeActions.filter((action) => action.type === 'LIKE').length;
+    const passed = swipeActions.filter((action) => action.type === 'PASS').length;
+    const wentUp = swipeActions.filter((action) => action.type === 'UP').length;
+    const score = swipeActions.reduce((total, action) => total + (action.type === 'LIKE' ? 10 : -5), 0);
+    return { chosen, passed, wentUp, score };
   }, [swipeActions]);
 
   useEffect(() => {
@@ -78,9 +80,10 @@ export default function HomeworkOnePage() {
     transitionLock.current = true;
     setSwipeDirection(direction);
     transitionTimer.current = window.setTimeout(() => {
-      const nextUndoDepth = undoStack.current.push({ card: firstCard, direction });
+      const type = direction === 'right' ? 'LIKE' : direction === 'up' ? 'UP' : 'PASS';
+      const nextUndoDepth = undoStack.current.push({ card: firstCard, direction, type });
       setUndoDepth(nextUndoDepth);
-      setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction }]);
+      setSwipeActions((actions) => [...actions, { cardId: firstCard._id, direction, type }]);
       focusAfterChange.current = true;
       setRemainingCards((cards) => cards.slice(1));
       setDragX(0);
@@ -155,9 +158,10 @@ export default function HomeworkOnePage() {
         {status === 'ready' && (
           <div className="deck-metrics" aria-label="Thống kê lượt chơi">
             <div className="metric-score"><span>ĐIỂM</span><strong>{metrics.score > 0 ? `+${metrics.score}` : metrics.score}</strong></div>
-            <div className="metric-item"><span>ĐÃ CHỌN</span><strong>{metrics.chosen}</strong></div>
-            <div className="metric-item"><span>ĐÃ BỎ QUA</span><strong>{metrics.passed}</strong></div>
-            <p>Chọn phải +2 · Bỏ qua trái −1</p>
+            <div className="metric-item"><span>LIKE</span><strong>{metrics.chosen}</strong></div>
+            <div className="metric-item"><span>PASS</span><strong>{metrics.passed}</strong></div>
+            <div className="metric-item"><span>UP</span><strong>{metrics.wentUp}</strong></div>
+            <p>LIKE +10 · PASS/UP −5</p>
           </div>
         )}
 
@@ -224,7 +228,7 @@ export default function HomeworkOnePage() {
               <button className="swipe-button swipe-button-left" type="button" onClick={() => swipeCard('left')} aria-label="Bỏ qua thẻ">
                 <span aria-hidden="true">←</span> Bỏ qua
               </button>
-              <p>Dùng phím ← → hoặc kéo thẻ</p>
+              <p>Dùng phím ← → ↑ hoặc kéo thẻ</p>
               <button className="swipe-button swipe-button-right" type="button" onClick={() => swipeCard('right')} aria-label="Chọn thẻ">
                 Chọn <span aria-hidden="true">→</span>
               </button>
