@@ -96,6 +96,16 @@ code { padding: 2px 5px; border-radius: 4px; background: #17253a; color: var(--c
 .evidence-section li strong { color: #e1e8f2; font-size: 14px; }
 .evidence-section li span { color: var(--muted); font-size: 13px; }
 .evidence-section li a { width: fit-content; color: var(--cyan); font-size: 12px; }
+.dossier-matrix { margin-top: 30px; padding: 22px; border: 1px solid #25354a; border-radius: 12px; background: #101827; }
+.dossier-matrix h2 { margin: 4px 0 8px; font-size: 20px; }
+.dossier-matrix-note, .dossier-matrix-caveat { color: var(--muted); font-size: 13px; }
+.dossier-matrix-scroll { overflow-x: auto; margin-top: 16px; }
+.dossier-matrix table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+.dossier-matrix caption { margin-bottom: 10px; color: var(--muted); font-size: 12px; text-align: left; }
+.dossier-matrix th, .dossier-matrix td { padding: 11px 12px; border-bottom: 1px solid #25354a; font-size: 13px; vertical-align: top; }
+.dossier-matrix thead th, .dossier-matrix tbody th { color: #e1e8f2; font-weight: 650; }
+.dossier-matrix td { color: var(--muted); }
+.dossier-matrix-caveat { margin: 15px 0 0; }
 .appeal-form-section { margin-top: 38px; padding-top: 30px; border-top: 1px solid #263448; }
 .appeal-form-heading { margin-bottom: 20px; }
 .appeal-form-heading .eyebrow { margin-bottom: 8px; font-size: 10px; }

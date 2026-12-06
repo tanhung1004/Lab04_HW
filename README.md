@@ -16,6 +16,8 @@ API đọc deck Homework 1: `GET /api/hw1/decks/hen-ho-nhung-khong-yeu`. Dữ li
 
 Homework 4 persistence: `GET /api/profiles` đọc profile đang hoạt động; `POST /api/swipe` ghi action `LIKE`, `PASS`, `UP` hoặc `UNDO`. Mỗi lượt chơi có `sessionId`; undo tham chiếu `targetSwipeId` và chỉ thành công một lần. Các endpoint này và seed script cần `MONGODB_URI`.
 
+Các dossier Himass/TanVuu hiển thị ma trận đối chiếu status, số evidence, trạng thái decision và deadline. Dữ liệu hiện chưa có trường mức phạt, nên ma trận chỉ báo chênh lệch dữ liệu sẵn có, không tự kết luận mức độ tương xứng.
+
 API đọc dossier Homework 2: `GET /api/hw2/dossiers/:playerID`. Dossier mẫu chỉ có thông tin trung tính để dựng luồng; thay bằng dữ liệu trong case study khi có đặc tả đầy đủ.
 
 Gửi appeal: `POST /api/hw2/dossiers/:playerID/appeals` với body `{ "answers": { "fieldName": "value" } }`. Server kiểm tra hạn, cấu hình field và ngăn gửi lặp cho cùng dossier.

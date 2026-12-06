@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useAppealSlaTimer from '../hooks/useAppealSlaTimer.js';
+import deriveDossierMatrix from '../utils/deriveDossierMatrix.js';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -45,6 +46,8 @@ export default function FairPlayAppealPortal({ playerID: dossierID }) {
   const { playerID: routePlayerID } = useParams();
   const playerID = dossierID || routePlayerID;
   const [dossier, setDossier] = useState(null);
+  const [comparisonDossier, setComparisonDossier] = useState(null);
+  const [comparisonStatus, setComparisonStatus] = useState('idle');
   const [status, setStatus] = useState(playerID ? 'loading' : 'idle');
   const [error, setError] = useState('');
   const [reloadToken, setReloadToken] = useState(0);
@@ -55,6 +58,10 @@ export default function FairPlayAppealPortal({ playerID: dossierID }) {
   const [submissionError, setSubmissionError] = useState('');
   const [submission, setSubmission] = useState(null);
   const slaTimer = useAppealSlaTimer(dossier?.case?.appealDeadlineAt);
+  const matrix = useMemo(
+    () => (dossier && comparisonDossier ? deriveDossierMatrix([dossier, comparisonDossier]) : null),
+    [dossier, comparisonDossier],
+  );
 
   useEffect(() => {
     if (!playerID) {
@@ -87,6 +94,34 @@ export default function FairPlayAppealPortal({ playerID: dossierID }) {
         if (loadError.name === 'AbortError') return;
         setError(loadError.message || 'Không kết nối được tới máy chủ.');
         setStatus('error');
+      });
+
+    return () => controller.abort();
+  }, [playerID, reloadToken]);
+
+  useEffect(() => {
+    const comparisonPlayerID = { himass: 'tanvuu', tanvuu: 'himass' }[playerID?.toLowerCase()];
+    setComparisonDossier(null);
+    if (!comparisonPlayerID) {
+      setComparisonStatus('unavailable');
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setComparisonStatus('loading');
+    fetch(`${apiBaseUrl}/api/hw2/dossiers/${comparisonPlayerID}`, { signal: controller.signal })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Không thể tải dossier đối chiếu.');
+        return result.data;
+      })
+      .then((data) => {
+        setComparisonDossier(data);
+        setComparisonStatus('ready');
+      })
+      .catch((loadError) => {
+        if (loadError.name === 'AbortError') return;
+        setComparisonStatus('error');
       });
 
     return () => controller.abort();
@@ -203,6 +238,30 @@ export default function FairPlayAppealPortal({ playerID: dossierID }) {
             {dossier.case.evidence?.length ? (
               <ul>{dossier.case.evidence.map((item) => <li key={`${item.label}-${item.url}`}><strong>{item.label}</strong>{item.description && <span>{item.description}</span>}{item.url && <a href={item.url} target="_blank" rel="noreferrer">Mở liên kết ↗</a>}</li>)}</ul>
             ) : <p>Chưa có tài liệu đính kèm trong dữ liệu minh họa.</p>}
+          </section>
+
+          <section className="dossier-matrix" aria-labelledby="dossier-matrix-title">
+            <p className="eyebrow">DERIVED DOSSIER COMPARISON</p>
+            <h2 id="dossier-matrix-title">Ma trận so sánh dữ liệu hồ sơ</h2>
+            <p className="dossier-matrix-note">Ma trận chỉ đối chiếu dữ liệu đã có trong hai dossier, không tự thêm trọng số.</p>
+            {comparisonStatus === 'loading' && <p role="status">Đang tải hồ sơ đối chiếu…</p>}
+            {comparisonStatus === 'error' && <p role="status">Chưa tải được hồ sơ đối chiếu.</p>}
+            {matrix && (
+              <div className="dossier-matrix-scroll">
+                <table>
+                  <caption>So sánh status, evidence, decision và deadline</caption>
+                  <thead><tr><th scope="col">Trường</th>{matrix.rows.map((row) => <th scope="col" key={row.playerID}>{row.displayName}</th>)}<th scope="col">Chênh lệch suy ra</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Trạng thái case</th>{matrix.rows.map((row) => <td key={row.playerID}>{formatCaseStatus(row.caseStatus, false)}</td>)}<td>{matrix.comparison.caseStatusMatches ? 'Giống nhau' : 'Khác nhau'}</td></tr>
+                    <tr><th scope="row">Số evidence</th>{matrix.rows.map((row) => <td key={row.playerID}>{row.evidenceCount}</td>)}<td>Δ {matrix.comparison.evidenceCountDelta}</td></tr>
+                    <tr><th scope="row">Decision có dữ liệu</th>{matrix.rows.map((row) => <td key={row.playerID}>{row.hasDecision ? 'Có' : 'Chưa có'}</td>)}<td>{matrix.comparison.decisionAvailabilityMatches ? 'Giống nhau' : 'Khác nhau'}</td></tr>
+                    <tr><th scope="row">Deadline</th>{matrix.rows.map((row) => <td key={row.playerID}>{formatDate(row.deadlineMs)}</td>)}<td>{matrix.comparison.deadlineDeltaHours === null ? 'Thiếu dữ liệu' : `Δ ${matrix.comparison.deadlineDeltaHours} giờ`}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {comparisonStatus === 'unavailable' && <p>Chưa có dossier đối chiếu được cấu hình cho hồ sơ này.</p>}
+            <p className="dossier-matrix-caveat">Nguồn hiện chưa có trường thời lượng/mức phạt, nên bảng không kết luận mức độ tương xứng của quyết định.</p>
           </section>
 
           <section className="appeal-form-section">
